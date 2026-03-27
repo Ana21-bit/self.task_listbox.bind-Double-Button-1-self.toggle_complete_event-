@@ -1,0 +1,59 @@
+        task_text = self.task_entry.get().strip()
+        if task_text: # Asegurarse de que la tarea no esté vacía
+            self.tasks.append({"text": task_text, "completed": False})
+            self.task_entry.delete(0, tk.END) # Limpiar el campo de entrada
+            self.update_task_list()
+        else:
+            messagebox.showwarning("Advertencia", "El campo de tarea no puede estar vacío.")
+
+    def mark_complete(self):
+        """Marca la tarea seleccionada como completada o la desmarca si ya lo está."""
+        try:
+            selected_index = self.task_listbox.curselection()[0]
+            # Alternar el estado de completado
+            self.tasks[selected_index]["completed"] = not self.tasks[selected_index]["completed"]
+            self.update_task_list()
+        except IndexError:
+            messagebox.showwarning("Advertencia", "Por favor, selecciona una tarea para marcar/desmarcar.")
+
+    def toggle_complete_event(self, event):
+        """Manejador de evento para doble clic, marca/desmarca la tarea como completada."""
+        self.mark_complete()
+
+    def delete_task(self):
+        """Elimina la tarea seleccionada de la lista."""
+        try:
+            selected_index = self.task_listbox.curselection()[0]
+            # Confirmación antes de eliminar
+            if messagebox.askyesno("Confirmar Eliminación", "¿Estás seguro de que quieres eliminar esta tarea?"):
+                del self.tasks[selected_index]
+                self.update_task_list()
+        except IndexError:
+            messagebox.showwarning("Advertencia", "Por favor, selecciona una tarea para eliminar.")
+
+    def update_task_list(self):
+        """Actualiza el Listbox con las tareas actuales, reflejando su estado de completado."""
+        self.task_listbox.delete(0, tk.END) # Borrar elementos existentes
+        for i, task in enumerate(self.tasks):
+            display_text = task["text"]
+            if task["completed"]:
+                display_text = "✓ " + display_text # Añadir un tick para tareas completadas
+                self.task_listbox.insert(tk.END, display_text)
+                self.task_listbox.itemconfig(tk.END, fg="gray",  selectforeground="gray", selectbackground="#D0D0D0") # Cambiar color a gris
+            else:
+                self.task_listbox.insert(tk.END, display_text)
+                self.task_listbox.itemconfig(tk.END, fg="black", selectforeground="black", selectbackground="#B0D0FF") # Color por defecto
+
+    def load_tasks(self):
+        """Opcional: Cargar tareas guardadas (por ejemplo, desde un archivo).
+        Por simplicidad, en esta versión no se implementa el guardado/carga persistente.
+        Se puede añadir lógica para leer de un archivo JSON, CSV, etc.
+        """
+        # self.tasks = [{"text": "Ejemplo de tarea completada", "completed": True},
+        #               {"text": "Ejemplo de tarea pendiente", "completed": False}]
+        pass # Por ahora, las tareas se gestionan en memoria.
+
+if __name__ == "__main__":
+    root = tk.Tk()
+    app = TodoApp(root)
+    root.mainloop()
